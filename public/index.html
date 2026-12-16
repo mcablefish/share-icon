@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My Music Vault</title>
+  <meta name="siteName" content="My Music Vault">
+  <meta name="siteDescription" content="A free, private music player for the audio files you already own. Import your tracks, make playlists, and listen without uploading your music.">
+  <meta name="description" content="A free, private music player for the audio files you already own. Import your tracks, make playlists, and listen without uploading your music.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="My Music Vault">
+  <meta property="og:title" content="My Music Vault">
+  <meta property="og:description" content="A free, private music player for the audio files you already own. Import your tracks, make playlists, and listen without uploading your music.">
+  <meta name="theme-color" content="#10151d">
+  <link rel="canonical" href="https://share-icon.netlify.app/">
+  <link rel="icon" href="assets/my-music-vault.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="assets/my-music-vault.png">
+  <link rel="stylesheet" href="assets/vault.css">
+  <script src="assets/vault.js" defer></script>
+  <script src="assets/share.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="assets/my-music-vault.png" width="50" height="50" alt="">
+        <div>
+          <h1>My Music Vault</h1>
+          <p class="eyebrow">Matthew Cable Edition <span>·</span> 2.1</p>
+        </div>
+      </div>
+      <button class="share-button" id="share-app" type="button" aria-haspopup="dialog" aria-controls="share-dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>
+        Share app
+      </button>
+    </div>
+    <dialog id="share-dialog" aria-labelledby="share-title" role="dialog">
+      <div class="dialog-header">
+        <h2 id="share-title">Share My Music Vault</h2>
+        <button type="button" id="close-share">Close</button>
+      </div>
+      <p>Send the free app to a friend. This only shares the app link, not your songs or playlists.</p>
+      <label class="eyebrow" for="share-link">App link</label>
+      <input id="share-link" type="url" readonly>
+      <div class="toolbar dialog-actions">
+        <button type="button" id="copy-link" class="button-primary">Copy link</button>
+        <button type="button" id="native-share" hidden>Share via…</button>
+      </div>
+      <p id="share-status" role="status"></p>
+    </dialog>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <p class="eyebrow sidebar-title">Collection</p>
+      <nav id="nav" aria-label="Library and playlists"></nav>
+    </aside>
+    <section class="library" aria-labelledby="heading">
+      <div class="library-intro">
+        <div>
+          <p class="eyebrow section-label">Your personal music player</p>
+          <h2 id="heading">Music library</h2>
+        </div>
+        <span class="privacy-badge">On-device library</span>
+      </div>
+      <div id="drop" class="import-panel">
+        <div class="import-content">
+          <h3>Bring your own music.</h3>
+          <p>Choose audio files from your device<span class="drop-hint"> or drop them here</span>. Your music stays in this browser and is never uploaded.</p>
+          <div class="toolbar importbar">
+            <button class="button-primary" id="filesBtn" type="button">Choose audio files</button>
+            <button id="folderBtn" type="button">Choose music folder</button>
+          </div>
+          <input id="pick" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.webm,.aiff,.aif,.wma,.mp4,.m4b" multiple hidden>
+          <input id="folderPick" type="file" webkitdirectory multiple hidden>
+          <p id="progress" role="status"></p>
+        </div>
+        <div class="record" aria-hidden="true"><span></span></div>
+      </div>
+
+      <div class="toolbar library-tools">
+        <input id="search" type="search" aria-label="Search songs or artists" placeholder="Search songs or artists">
+        <select id="sort" aria-label="Sort songs">
+          <option value="title">Title</option>
+          <option value="artist">Artist</option>
+          <option value="added">Recently added</option>
+          <option value="plays">Most played</option>
+        </select>
+        <button type="button" onclick="newList().catch(error => msg(error.message))">+ Playlist</button>
+        <button type="button" onclick="backup().catch(error => msg(error.message))">Backup library</button>
+        <button type="button" id="restoreBtn">Restore</button>
+        <input id="restorePick" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="device-note">Moving to another device? Use <strong>Backup library</strong> here, then open the backup with <strong>Restore</strong> on the other device. Libraries don’t sync automatically.</p>
+      <p id="status" role="status">Opening your library…</p>
+      <p id="emptyState" class="empty-state" hidden></p>
+      <div id="tracks"></div>
+      <noscript><p>Enable JavaScript to open My Music Vault.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="player" aria-label="Music player">
+    <div class="player-inner">
+      <div class="player-details">
+        <span class="eyebrow">Now playing</span>
+        <strong id="now">Nothing playing</strong>
+      </div>
+      <audio id="audio" controls preload="metadata" aria-label="Track playback"></audio>
+      <div class="toolbar player-buttons">
+        <button type="button" onclick="step(-1)">Previous</button>
+        <button type="button" onclick="step(1)">Next</button>
+        <button id="shuffle" type="button" onclick="sh=!sh;this.textContent='Shuffle: '+(sh?'On':'Off')">Shuffle: Off</button>
+        <button id="repeat" type="button" onclick="toggleRepeat()">Repeat: Off</button>
+      </div>
+      <p id="player-status" role="status"></p>
+    </div>
+  </footer>
+</body>
+</html>
