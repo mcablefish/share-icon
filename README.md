@@ -21,3 +21,4 @@ Open `http://localhost:8000/` and import an audio file. Netlify serves the same 
 ## Your music stays local
 
 The app uses plain HTML, CSS, JavaScript, browser audio playback, and the original vault's IndexedDB storage. It does not upload files or use an account or server-side database. Each browser profile and site address has its own library. To move an existing library to the website, use **Backup library** in the original vault and **Restore** on the website. Backup files include your music; keep them somewhere safe.
+Optimized deploy.
